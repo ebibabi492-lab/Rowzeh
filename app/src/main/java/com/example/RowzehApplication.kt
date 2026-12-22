@@ -29,7 +29,8 @@ class RowzehApplication : Application() {
             repository.initializeDefaultsIfEmpty(this@RowzehApplication)
             val schedule = repository.getScheduleSync()
             if (schedule != null && schedule.isEnabled) {
-                val nextTime = RowzehScheduler.scheduleNextAlarm(this@RowzehApplication, schedule)
+                val intervals = repository.getEnabledIntervalsSync()
+                val nextTime = RowzehScheduler.scheduleNextAlarm(this@RowzehApplication, schedule, intervals)
                 repository.updateNextSchedule(nextTime)
             }
             RowzehAppWidgetProvider.updateAllWidgets(this@RowzehApplication)

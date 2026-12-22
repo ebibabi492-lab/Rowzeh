@@ -9,17 +9,57 @@ import android.util.Log
 import com.example.data.model.ScheduleConfig
 import com.example.data.model.TimeInterval
 import java.util.Calendar
+import java.util.Locale
 import kotlin.random.Random
 
 object RowzehScheduler {
 
     const val ACTION_ROWZEH_ALARM = "com.example.ACTION_ROWZEH_ALARM"
     private const val ALARM_REQUEST_CODE = 1001
+    private const val PREFS_NAME = "rowzeh_prefs"
+    private const val KEY_LAST_AUTO_PLAYED_DAY = "last_auto_played_day_key"
+
+    /**
+     * Returns a local-timezone calendar key (e.g. "2026-12-22") used to guarantee
+     * that scheduled automatic Rowzeh playback runs strictly once per day.
+     */
+    fun getDayKey(timeMillis: Long = System.currentTimeMillis()): String {
+        val cal = Calendar.getInstance().apply { this.timeInMillis = timeMillis }
+        val year = cal.get(Calendar.YEAR)
+        val month = cal.get(Calendar.MONTH) + 1
+        val day = cal.get(Calendar.DAY_OF_MONTH)
+        return String.format(Locale.US, "%04d-%02d-%02d", year, month, day)
+    }
+
+    /**
+     * Checks whether an automatic scheduled Rowzeh has already been executed today.
+     */
+    fun hasAutoPlayedToday(
+        context: Context,
+        nowMillis: Long = System.currentTimeMillis()
+    ): Boolean {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val lastDay = prefs.getString(KEY_LAST_AUTO_PLAYED_DAY, null)
+        return lastDay == getDayKey(nowMillis)
+    }
+
+    /**
+     * Marks today as completed for automatic daily Rowzeh playback.
+     * Should be called ONLY by the automatic alarm receiver, not manual tests/previews.
+     */
+    fun markAutoPlayedToday(
+        context: Context,
+        nowMillis: Long = System.currentTimeMillis()
+    ) {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        prefs.edit().putString(KEY_LAST_AUTO_PLAYED_DAY, getDayKey(nowMillis)).apply()
+    }
 
     fun scheduleNextAlarm(
         context: Context,
         schedule: ScheduleConfig,
-        intervals: List<TimeInterval>? = null
+        intervals: List<TimeInterval>? = null,
+        forceSkipToday: Boolean = false
     ): Long {
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
 
@@ -40,7 +80,18 @@ object RowzehScheduler {
             return 0L
         }
 
-        val nextTriggerMillis = calculateNextTriggerTime(schedule, intervals)
+        val skipToday = forceSkipToday || hasAutoPlayedToday(context)
+        val nextTriggerMillis = calculateNextTriggerTime(
+            schedule = schedule,
+            customIntervals = intervals,
+            skipToday = skipToday
+        )
+
+        if (nextTriggerMillis <= 0L) {
+            alarmManager.cancel(pendingIntent)
+            Log.d("RowzehScheduler", "No eligible day selected, alarm cancelled")
+            return 0L
+        }
 
         val showIntent = Intent(context, com.example.MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
@@ -64,53 +115,36 @@ object RowzehScheduler {
 
         try {
             if (canScheduleExact) {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                    val alarmClockInfo = AlarmManager.AlarmClockInfo(nextTriggerMillis, pendingShow)
-                    alarmManager.setAlarmClock(alarmClockInfo, pendingIntent)
-                } else {
-                    alarmManager.setExact(AlarmManager.RTC_WAKEUP, nextTriggerMillis, pendingIntent)
-                }
-                Log.d("RowzehScheduler", "Scheduled exact alarm clock for: $nextTriggerMillis")
+                val alarmClockInfo = AlarmManager.AlarmClockInfo(nextTriggerMillis, pendingShow)
+                alarmManager.setAlarmClock(alarmClockInfo, pendingIntent)
+                Log.d("RowzehScheduler", "Scheduled exact once-per-day alarm for: $nextTriggerMillis (skipToday=$skipToday)")
             } else {
-                // Inexact alarm allowed while idle when exact alarm permission is not granted
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                    alarmManager.setAndAllowWhileIdle(
-                        AlarmManager.RTC_WAKEUP,
-                        nextTriggerMillis,
-                        pendingIntent
-                    )
-                } else {
-                    alarmManager.set(AlarmManager.RTC_WAKEUP, nextTriggerMillis, pendingIntent)
-                }
-                Log.d("RowzehScheduler", "Scheduled alarm while idle (inexact) for: $nextTriggerMillis")
+                alarmManager.setAndAllowWhileIdle(
+                    AlarmManager.RTC_WAKEUP,
+                    nextTriggerMillis,
+                    pendingIntent
+                )
+                Log.d("RowzehScheduler", "Scheduled inexact once-per-day alarm for: $nextTriggerMillis (skipToday=$skipToday)")
             }
         } catch (e: SecurityException) {
-            Log.w("RowzehScheduler", "SecurityException scheduling exact alarm, falling back to setAndAllowWhileIdle: ${e.message}")
+            Log.w("RowzehScheduler", "SecurityException scheduling exact alarm, falling back: ${e.message}")
             try {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                    alarmManager.setAndAllowWhileIdle(
-                        AlarmManager.RTC_WAKEUP,
-                        nextTriggerMillis,
-                        pendingIntent
-                    )
-                } else {
-                    alarmManager.set(AlarmManager.RTC_WAKEUP, nextTriggerMillis, pendingIntent)
-                }
+                alarmManager.setAndAllowWhileIdle(
+                    AlarmManager.RTC_WAKEUP,
+                    nextTriggerMillis,
+                    pendingIntent
+                )
             } catch (fallbackEx: Exception) {
                 Log.e("RowzehScheduler", "Fallback alarm scheduling failed", fallbackEx)
             }
         } catch (e: Exception) {
             Log.e("RowzehScheduler", "Error setting alarm clock", e)
             try {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                    alarmManager.setAndAllowWhileIdle(
-                        AlarmManager.RTC_WAKEUP,
-                        nextTriggerMillis,
-                        pendingIntent
-                    )
-                } else {
-                    alarmManager.set(AlarmManager.RTC_WAKEUP, nextTriggerMillis, pendingIntent)
-                }
+                alarmManager.setAndAllowWhileIdle(
+                    AlarmManager.RTC_WAKEUP,
+                    nextTriggerMillis,
+                    pendingIntent
+                )
             } catch (fallbackEx: Exception) {
                 Log.e("RowzehScheduler", "Fallback alarm scheduling failed", fallbackEx)
             }
@@ -133,24 +167,34 @@ object RowzehScheduler {
         alarmManager.cancel(pendingIntent)
     }
 
+    /**
+     * Calculates the next random trigger time strictly enforcing AT MOST ONE playback per calendar day.
+     *
+     * When [skipToday] is true (e.g. today's Rowzeh has already played), search starts from tomorrow.
+     * On the first eligible day that has valid time window(s), one window is selected at random
+     * and a random timestamp inside that window is returned.
+     */
     fun calculateNextTriggerTime(
         schedule: ScheduleConfig,
-        customIntervals: List<TimeInterval>? = null
+        customIntervals: List<TimeInterval>? = null,
+        skipToday: Boolean = false,
+        nowMillis: Long = System.currentTimeMillis()
     ): Long {
-        val now = Calendar.getInstance()
         val activeIntervals = customIntervals?.filter { it.isEnabled }
 
-        // If no custom intervals provided or none enabled, fallback to default window in ScheduleConfig
-        val intervalsToUse: List<Pair<Pair<Int, Int>, Pair<Int, Int>>> = if (!activeIntervals.isNullOrEmpty()) {
-            activeIntervals.map { (it.startHour to it.startMinute) to (it.endHour to it.endMinute) }
-        } else {
-            listOf((schedule.startHour to schedule.startMinute) to (schedule.endHour to schedule.endMinute))
-        }
+        // If no custom intervals are enabled, fallback to the primary window in ScheduleConfig
+        val intervalsToUse: List<Pair<Pair<Int, Int>, Pair<Int, Int>>> =
+            if (!activeIntervals.isNullOrEmpty()) {
+                activeIntervals.map { (it.startHour to it.startMinute) to (it.endHour to it.endMinute) }
+            } else {
+                listOf((schedule.startHour to schedule.startMinute) to (schedule.endHour to schedule.endMinute))
+            }
 
-        // Days offset search (up to 7 days ahead)
-        for (dayOffset in 0..7) {
+        val startDayOffset = if (skipToday) 1 else 0
+
+        for (dayOffset in startDayOffset..7) {
             val candidateDay = Calendar.getInstance().apply {
-                timeInMillis = now.timeInMillis
+                timeInMillis = nowMillis
                 add(Calendar.DAY_OF_YEAR, dayOffset)
             }
 
@@ -172,7 +216,7 @@ object RowzehScheduler {
                 }
             }
 
-            var earliestCandidate: Long? = null
+            val validWindows = mutableListOf<Pair<Long, Long>>()
 
             for (interval in intervalsToUse) {
                 val startPair = interval.first
@@ -196,41 +240,32 @@ object RowzehScheduler {
                     windowEnd.add(Calendar.DAY_OF_YEAR, 1)
                 }
 
-                val currentMillis = now.timeInMillis
                 if (dayOffset == 0) {
-                    // Today
-                    if (currentMillis < windowEnd.timeInMillis) {
-                        val effectiveStart = if (currentMillis > windowStart.timeInMillis) {
-                            currentMillis + 60_000L // 1 min from now
+                    if (nowMillis < windowEnd.timeInMillis) {
+                        val effectiveStart = if (nowMillis > windowStart.timeInMillis) {
+                            nowMillis + 60_000L // at least 1 minute in the future
                         } else {
                             windowStart.timeInMillis
                         }
                         if (effectiveStart < windowEnd.timeInMillis) {
-                            val delta = windowEnd.timeInMillis - effectiveStart
-                            val randomOffset = if (delta > 0) Random.nextLong(delta) else 0L
-                            val candidate = effectiveStart + randomOffset
-                            if (earliestCandidate == null || candidate < earliestCandidate) {
-                                earliestCandidate = candidate
-                            }
+                            validWindows.add(effectiveStart to windowEnd.timeInMillis)
                         }
                     }
                 } else {
-                    // Future day
-                    val delta = windowEnd.timeInMillis - windowStart.timeInMillis
-                    val randomOffset = if (delta > 0) Random.nextLong(delta) else 0L
-                    val candidate = windowStart.timeInMillis + randomOffset
-                    if (earliestCandidate == null || candidate < earliestCandidate) {
-                        earliestCandidate = candidate
-                    }
+                    validWindows.add(windowStart.timeInMillis to windowEnd.timeInMillis)
                 }
             }
 
-            if (earliestCandidate != null) {
-                return earliestCandidate
+            if (validWindows.isNotEmpty()) {
+                // Pick exactly one valid window randomly for this day
+                val chosenWindow = validWindows.random()
+                val delta = chosenWindow.second - chosenWindow.first
+                val randomOffset = if (delta > 0) Random.nextLong(delta) else 0L
+                return chosenWindow.first + randomOffset
             }
         }
 
-        // Fallback: 1 hour from now
-        return now.timeInMillis + 3600_000L
+        // No active weekdays selected (e.g. weekly mode with mask = 0)
+        return 0L
     }
 }

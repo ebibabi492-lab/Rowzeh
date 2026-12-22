@@ -33,7 +33,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/widget_title"
-                android:textColor="#E0F2F1"
+                android:textColor="#E0F7FA"
                 android:textSize="15sp"
                 android:textStyle="bold" />
 
@@ -42,7 +42,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/widget_status_active"
-                android:textColor="#B2DFDB"
+                android:textColor="#B2EBF2"
                 android:textSize="11sp" />
         </LinearLayout>
 
@@ -56,7 +56,7 @@
             android:paddingEnd="8dp"
             android:paddingBottom="3dp"
             android:text="فعال"
-            android:textColor="#80CBC4"
+            android:textColor="#80DEEA"
             android:textSize="11sp"
             android:textStyle="bold" />
     </LinearLayout>
@@ -71,7 +71,7 @@
         android:ellipsize="end"
         android:maxLines="1"
         android:text="بازه پخش: ۱۸:۰۰ الی ۲۱:۰۰ (روزانه)"
-        android:textColor="#C5A059"
+        android:textColor="#F3E5AB"
         android:textSize="12sp" />
 
     <!-- Action Buttons Row -->
@@ -89,7 +89,7 @@
             android:layout_marginEnd="6dp"
             android:background="@drawable/bg_widget_btn_secondary"
             android:text="تغییر وضعیت"
-            android:textColor="#E0F2F1"
+            android:textColor="#E0F7FA"
             android:textSize="12sp" />
 
         <Button
@@ -99,7 +99,7 @@
             android:layout_weight="1.2"
             android:background="@drawable/bg_widget_btn"
             android:text="پخش فوری روضه"
-            android:textColor="#0E1717"
+            android:textColor="#06232B"
             android:textSize="12sp"
             android:textStyle="bold" />
     </LinearLayout>

@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مستندات جامع نرم‌افزار ساعت روضه</title>
+  <style>
+    :root {
+      --primary: #00838F;
+      --primary-dark: #005662;
+      --primary-light: #26C6DA;
+      --primary-container: #E0F7FA;
+      --gold: #D4AF37;
+      --gold-dark: #9E7B12;
+      --bg: #F3FAFC;
+      --surface: #FFFFFF;
+      --surface-var: #E3F2F5;
+      --border: #BBDCE2;
+      --text: #0C2327;
+      --text-muted: #3E5E65;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Vazirmatn, Tahoma, "Segoe UI", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.9;
+      direction: rtl;
+      text-align: right;
+    }
+    header {
+      background: linear-gradient(135deg, #0097A7 0%, #00838F 50%, #004D5A 100%);
+      color: #fff;
+      padding: 40px 20px 32px;
+      text-align: center;
+      border-bottom: 4px solid var(--gold);
+    }
+    header h1 { margin: 0 0 8px; font-size: 2rem; }
+    header p { margin: 0; color: #E0F7FA; font-size: 1.05rem; }
+    .container {
+      max-width: 980px;
+      margin: 24px auto 48px;
+      padding: 0 18px;
+    }
+    nav.toc {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 20px;
+      margin-bottom: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+    }
+    nav.toc a {
+      text-decoration: none;
+      color: var(--primary-dark);
+      background: var(--primary-container);
+      padding: 8px 16px;
+      border-radius: 10px;
+      font-weight: bold;
+      font-size: 0.92rem;
+      border: 1px solid #9EE3EC;
+    }
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 26px 28px;
+      margin-bottom: 22px;
+      box-shadow: 0 4px 14px rgba(0, 86, 98, 0.06);
+    }
+    h2 {
+      color: var(--primary);
+      border-bottom: 2px solid var(--primary-container);
+      padding-bottom: 8px;
+      margin-top: 0;
+    }
+    h3 { color: var(--primary-dark); margin-top: 22px; margin-bottom: 8px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14px 0;
+      font-size: 0.94rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      text-align: right;
+    }
+    th {
+      background: var(--primary-container);
+      color: var(--primary-dark);
+    }
+    pre {
+      direction: ltr;
+      text-align: left;
+      background: #06161A;
+      color: #E0F7FA;
+      padding: 16px;
+      border-radius: 12px;
+      overflow-x: auto;
+      font-size: 0.86rem;
+      line-height: 1.55;
+      border: 1px solid #1F4B56;
+    }
+    code {
+      font-family: Consolas, "Courier New", monospace;
+      background: var(--surface-var);
+      color: var(--primary-dark);
+      padding: 2px 6px;
+      border-radius: 6px;
+      direction: ltr;
+      unicode-bidi: embed;
+    }
+    pre code { background: none; color: inherit; padding: 0; }
+    .callout {
+      background: var(--primary-container);
+      border-right: 4px solid var(--primary);
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin: 14px 0;
+    }
+    .swatch {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      vertical-align: middle;
+      margin-left: 6px;
+      border: 1px solid rgba(0,0,0,0.18);
+    }
+    footer {
+      text-align: center;
+      padding: 20px;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+    @media print {
+      body { background: #fff; }
+      section.card { box-shadow: none; break-inside: avoid; }
+      nav.toc { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>مستندات جامع نرم‌افزار «ساعت روضه»</h1>
+    <p>مستندات کاربری، فنی و معماری — راست‌چین با تم آبی فیروزه‌ای</p>
+  </header>
+
+  <main class="container">
+    <nav class="toc" aria-label="فهرست مطالب">
+      <a href="#overview">معرفی اجمالی</a>
+      <a href="#user-guide">مستندات کاربری</a>
+      <a href="#technical">مستندات فنی</a>
+      <a href="#architecture">مستندات معماری</a>
+      <a href="#theme">تم آبی فیروزه‌ای</a>
+    </nav>
+
+    <section class="card" id="overview">
+      <h2>معرفی اجمالی</h2>
+      <p>
+        نرم‌افزار اندرویدی <strong>«ساعت روضه»</strong> با طراحی اصیل <strong>آبی فیروزه‌ای</strong> و طلایی، هر روز مجاز
+        <strong>فقط یک‌بار</strong> و در زمانی تصادفی درون بازهٔ تعیین‌شده توسط کاربر، یکی از روضه‌ها یا نواهای انتخابی را
+        همراه با هشدار پیش از پخش اجرا می‌کند.
+      </p>
+      <table>
+        <thead>
+          <tr><th>ویژگی</th><th>جزئیات</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>نام برنامه</td><td>ساعت روضه (Rowzeh Clock)</td></tr>
+          <tr><td>شناسهٔ بسته</td><td><code>com.aistudio.rowzehclock.irqpt</code></td></tr>
+          <tr><td>الگوی پخش</td><td>خودکار و تصادفی — حداکثر <strong>یک‌بار در هر روز تقویمی</strong></td></tr>
+          <tr><td>زبان‌های پشتیبانی‌شده</td><td>فارسی (RTL)، عربی (RTL) و انگلیسی (LTR)</td></tr>
+          <tr><td>تم بصری</td><td>آبی فیروزه‌ای اصیل (<code>#00838F</code>) با پشتیبانی از حالت روشن و تاریک</td></tr>
+          <tr><td>پلتفرم</td><td>Android (API 24 تا API 36)، Kotlin و Jetpack Compose (Material 3)</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card" id="user-guide">
+      <h2>۱. مستندات کاربری</h2>
+      <div class="callout">
+        <strong>قانون پخش یک‌بار در روز:</strong> حتی با فعال بودن چند بازهٔ زمانی (صبح، ظهر، غروب)، برنامه در هر روز تنها
+        <strong>یک بازه و یک زمان تصادفی</strong> را برمی‌گزیند و پس از پخش، نوبت بعدی را برای روز مجاز آینده ثبت می‌کند.
+        تست هشدار و پخش دستی تأثیری روی سهمیهٔ روزانه ندارند.
+      </div>
+      <h3>صفحهٔ اصلی</h3>
+      <ul>
+        <li><strong>سربرگ برنامه:</strong> نمایش وضعیت، نشانگر «روزی یک‌بار»، دکمهٔ «تست هشدار» و دسترسی سریع به راهنما و تنظیمات.</li>
+        <li><strong>کارت زمان‌بندی:</strong> کلید فعال/غیرفعال‌سازی، تنظیم ساعت شروع و پایان، انتخاب تکرار روزانه یا هفتگی (شنبه تا جمعه) و تنظیم بلندی صدا (۵٪ تا ۱۰۰٪).</li>
+        <li><strong>مدیریت فهرست روضه‌ها:</strong> بارگذاری فایل صوتی (MP3, M4A, WAV, OGG)، ضبط مستقیم صدا با میکروفون، فیلتر نمایش و انتخاب آثار مجاز در چرخهٔ تصادفی.</li>
+      </ul>
+      <h3>تغییر زبان (فارسی / عربی / انگلیسی)</h3>
+      <p>
+        از بالای صفحهٔ تنظیمات، کارت <strong>«زبان برنامه»</strong> امکان جابه‌جایی آنی میان فارسی، عربی و انگلیسی را فراهم می‌کند.
+        با تغییر زبان، تمام برچسب‌ها، دیالوگ‌ها، ارقام و جهت چیدمان صفحه (RTL/LTR) فوراً به‌روزرسانی و ذخیره می‌شوند.
+      </p>
+      <h3>ویجت صفحهٔ اصلی و پوستر راهنما</h3>
+      <p>
+        ویجت صفحهٔ اصلی وضعیت فعال بودن (روزی یک‌بار)، بازهٔ زمانی، پخش فوری/توقف و کلید روشن/خاموش را در اختیار شما می‌گذارد.
+        همچنین در صفحهٔ راهنما می‌توانید پوستر معرفی را در حالت تمام‌صفحه با قابلیت بزرگ‌نمایی دو انگشتی مشاهده نمایید.
+      </p>
+    </section>
+
+    <section class="card" id="technical">
+      <h2>۲. مستندات فنی</h2>
+      <h3>فناوری‌ها و کتابخانه‌ها</h3>
+      <ul>
+        <li><strong>زبان و UI:</strong> Kotlin، Jetpack Compose، Material Design 3</li>
+        <li><strong>مدیریت وضعیت:</strong> <code>AndroidViewModel</code>، <code>StateFlow</code> و <code>collectAsStateWithLifecycle</code></li>
+        <li><strong>پایگاه‌دادهٔ محلی:</strong> Room (<code>rowzeh_clock.db</code>، نسخهٔ ۲) با جداول <code>rowzeh_tracks</code>، <code>schedule_config</code> و <code>time_intervals</code></li>
+        <li><strong>زمان‌بندی:</strong> <code>AlarmManager</code> با اولویت <code>setAlarmClock</code> و بازگشت امن به <code>setAndAllowWhileIdle</code></li>
+        <li><strong>سرویس صوتی:</strong> <code>RowzehPlaybackService</code> به‌صورت Foreground Service نوع <code>mediaPlayback</code> همراه با <code>AudioFocus</code> و <code>PARTIAL_WAKE_LOCK</code></li>
+      </ul>
+      <h3>تضمین قطعی پخش یک‌بار در روز</h3>
+      <p>
+        در کلاس <code>RowzehScheduler</code>، کلید تاریخ محلی با قالب <code>yyyy-MM-dd</code> در
+        <code>SharedPreferences("rowzeh_prefs")</code> با نام <code>last_auto_played_day_key</code> ذخیره می‌شود.
+        دریافت‌کنندهٔ <code>RowzehAlarmReceiver</code> قبل از شروع پخش وضعیت <code>hasAutoPlayedToday()</code> را بررسی می‌کند،
+        در صورت اجرا نشدن آن را علامت‌گذاری (<code>markAutoPlayedToday()</code>) کرده و بلافاصله آلارم بعدی را با
+        <code>forceSkipToday = true</code> برای روز مجاز آینده تنظیم می‌نماید.
+      </p>
+    </section>
+
+    <section class="card" id="architecture">
+      <h2>۳. مستندات معماری</h2>
+      <p>
+        نرم‌افزار بر پایهٔ الگوی <strong>MVVM</strong> و تفکیک شفاف لایه‌ها طراحی شده است تا رابط کاربری، منطق زمان‌بندی و
+        دسترسی به داده‌ها مستقل از یکدیگر عمل کنند:
+      </p>
+      <pre><code>MainActivity (CompositionLocal: Language / Strings / LayoutDirection)
+  └── Compose Screens (Main, Settings, Guide)
+        └── RowzehViewModel (StateFlow + SharedPreferences)
+              ├── RowzehRepository ──► Room DAOs (rowzeh_clock.db)
+              ├── RowzehScheduler  ──► AlarmManager ──► RowzehAlarmReceiver
+              ├── RowzehPlaybackService (Foreground MediaPlayer + AudioFocus)
+              └── RowzehAppWidgetProvider (RemoteViews Widget)</code></pre>
+      <p>
+        فایل‌های کامل هر بخش در همین پوشه (<code>/doc</code>) موجودند:
+        <code>README.md</code>، <code>user-guide.md</code>، <code>technical-docs.md</code> و <code>architecture-docs.md</code>.
+      </p>
+    </section>
+
+    <section class="card" id="theme">
+      <h2>۴. پالت رنگ تم آبی فیروزه‌ای</h2>
+      <table>
+        <thead>
+          <tr><th>توکن</th><th>کد رنگ</th><th>کاربرد</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>TurquoisePrimary</code></td><td><span class="swatch" style="background:#00838F"></span><code>#00838F</code></td><td>آبی فیروزه‌ای اصلی (حالت روشن)</td></tr>
+          <tr><td><code>TurquoiseLight</code></td><td><span class="swatch" style="background:#26C6DA"></span><code>#26C6DA</code></td><td>آبی فیروزه‌ای روشن (حالت تاریک)</td></tr>
+          <tr><td><code>TurquoiseDark</code></td><td><span class="swatch" style="background:#005662"></span><code>#005662</code></td><td>آبی فیروزه‌ای عمیق (ویجت و کانتینر تاریک)</td></tr>
+          <tr><td><code>TurquoiseContainer</code></td><td><span class="swatch" style="background:#E0F7FA"></span><code>#E0F7FA</code></td><td>زمینهٔ لطیف کارت‌ها و برچسب‌ها</td></tr>
+          <tr><td><code>GoldAccent</code></td><td><span class="swatch" style="background:#D4AF37"></span><code>#D4AF37</code></td><td>نقش شمسه و حاشیه‌های طلایی سنتی</td></tr>
+          <tr><td><code>SpiritualIvory</code></td><td><span class="swatch" style="background:#F3FAFC"></span><code>#F3FAFC</code></td><td>پس‌زمینهٔ روشن با ته‌رنگ ملایم آبی فیروزه‌ای</td></tr>
+          <tr><td><code>NightCanvas</code></td><td><span class="swatch" style="background:#06161A"></span><code>#06161A</code></td><td>پس‌زمینهٔ حالت تاریک</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer>
+    «اللهم عجل لولیک الفرج» — مستندات رسمی نرم‌افزار ساعت روضه
+  </footer>
+</body>
+</html>

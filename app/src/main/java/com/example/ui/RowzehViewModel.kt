@@ -85,6 +85,14 @@ class RowzehViewModel(application: Application) : AndroidViewModel(application) 
     )
     val currentLanguage: StateFlow<com.example.util.AppLanguage> = _currentLanguage.asStateFlow()
 
+    // Once-per-day execution status
+    private val _hasPlayedToday = MutableStateFlow(RowzehScheduler.hasAutoPlayedToday(application))
+    val hasPlayedToday: StateFlow<Boolean> = _hasPlayedToday.asStateFlow()
+
+    fun refreshPlayedTodayStatus() {
+        _hasPlayedToday.value = RowzehScheduler.hasAutoPlayedToday(getApplication())
+    }
+
     fun setLanguage(language: com.example.util.AppLanguage) {
         _currentLanguage.value = language
         prefs.edit().putString("app_language", language.code).apply()

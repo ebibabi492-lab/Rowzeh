@@ -5,7 +5,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.util.Log
-import androidx.core.app.NotificationManagerCompat
+import com.example.R
 import com.example.data.local.AppDatabase
 import com.example.data.repository.RowzehRepository
 import com.example.widget.RowzehAppWidgetProvider
@@ -22,14 +22,24 @@ class RowzehAlarmReceiver : BroadcastReceiver() {
         val db = AppDatabase.getInstance(context)
         val repository = RowzehRepository(db.trackDao(), db.scheduleDao(), db.timeIntervalDao())
 
-        if (action == Intent.ACTION_BOOT_COMPLETED) {
-            // Re-schedule alarm on boot
+        if (action == Intent.ACTION_BOOT_COMPLETED ||
+            action == Intent.ACTION_TIME_CHANGED ||
+            action == Intent.ACTION_TIMEZONE_CHANGED
+        ) {
+            val pendingResult = goAsync()
             CoroutineScope(Dispatchers.IO).launch {
-                val schedule = repository.getScheduleSync()
-                val intervals = repository.getEnabledIntervalsSync()
-                if (schedule != null && schedule.isEnabled) {
-                    val nextTime = RowzehScheduler.scheduleNextAlarm(context, schedule, intervals)
-                    repository.updateNextSchedule(nextTime)
+                try {
+                    val schedule = repository.getScheduleSync()
+                    val intervals = repository.getEnabledIntervalsSync()
+                    if (schedule != null && schedule.isEnabled) {
+                        // scheduleNextAlarm automatically skips today if already auto-played today
+                        val nextTime = RowzehScheduler.scheduleNextAlarm(context, schedule, intervals)
+                        repository.updateNextSchedule(nextTime)
+                    }
+                } catch (e: Exception) {
+                    Log.e("RowzehAlarmReceiver", "Error rescheduling after $action", e)
+                } finally {
+                    pendingResult.finish()
                 }
             }
             return
@@ -42,6 +52,23 @@ class RowzehAlarmReceiver : BroadcastReceiver() {
                     val schedule = repository.getScheduleSync()
                     val intervals = repository.getEnabledIntervalsSync()
                     if (schedule != null && schedule.isEnabled) {
+                        // Strict once-per-day guard: prevent duplicate playback on the same day
+                        if (RowzehScheduler.hasAutoPlayedToday(context)) {
+                            Log.d("RowzehAlarmReceiver", "Already auto-played today; scheduling for next eligible day.")
+                            val nextMillis = RowzehScheduler.scheduleNextAlarm(
+                                context = context,
+                                schedule = schedule,
+                                intervals = intervals,
+                                forceSkipToday = true
+                            )
+                            repository.updateNextSchedule(nextMillis)
+                            RowzehAppWidgetProvider.updateAllWidgets(context)
+                            return@launch
+                        }
+
+                        // Mark today BEFORE triggering playback so concurrent/duplicate deliveries are ignored
+                        RowzehScheduler.markAutoPlayedToday(context)
+
                         // 1. Pick a random track from user's selected list
                         val track = repository.getRandomIncludedTrack()
 
@@ -65,13 +92,18 @@ class RowzehAlarmReceiver : BroadcastReceiver() {
                         } else {
                             val notification = RowzehNotificationHelper.buildAlertNotification(
                                 context,
-                                "زمان روضه فرا رسید (فهرست روضه‌ها خالی است)"
+                                context.getString(R.string.alert_time_for_rowzeh_desc)
                             )
                             nm.notify(RowzehNotificationHelper.NOTIFICATION_ALERT_ID, notification)
                         }
 
-                        // 4. Schedule the next alarm within the repetition rules
-                        val nextMillis = RowzehScheduler.scheduleNextAlarm(context, schedule, intervals)
+                        // 4. Schedule strictly for the next eligible day (never again today)
+                        val nextMillis = RowzehScheduler.scheduleNextAlarm(
+                            context = context,
+                            schedule = schedule,
+                            intervals = intervals,
+                            forceSkipToday = true
+                        )
                         repository.updateNextSchedule(nextMillis)
 
                         // 5. Update Home Screen Widget

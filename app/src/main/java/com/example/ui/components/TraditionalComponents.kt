@@ -14,6 +14,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -28,7 +29,7 @@ import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.filled.Alarm
 import androidx.compose.material.icons.filled.AudioFile
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.Info
@@ -37,13 +38,11 @@ import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.QueueMusic
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.VolumeDown
 import androidx.compose.material.icons.filled.VolumeUp
-import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -53,7 +52,6 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -64,8 +62,8 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -87,40 +85,30 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.data.model.RowzehTrack
-import com.example.ui.RowzehViewModel
 import com.example.ui.theme.AlertCrimson
 import com.example.ui.theme.GoldAccent
 import com.example.ui.theme.GoldDark
-import com.example.ui.theme.TurquoiseContainer
-import com.example.ui.theme.TurquoiseLight
-import com.example.ui.theme.TurquoisePrimary
-import kotlinx.coroutines.delay
+import com.example.util.AppLanguage
+import com.example.util.LocalAppLanguage
+import com.example.util.LocalAppStrings
+import com.example.util.formatNumberByLanguage
 import java.util.Locale
 
-// Convert English numbers to Persian digits for spiritual authentic Persian feel
+// Convert English numbers to Persian digits (kept for compatibility)
 fun toPersianDigits(input: String): String {
-    val persianDigits = charArrayOf('۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹')
-    return buildString {
-        for (ch in input) {
-            if (ch in '0'..'9') {
-                append(persianDigits[ch - '0'])
-            } else {
-                append(ch)
-            }
-        }
-    }
+    return formatNumberByLanguage(input, AppLanguage.PERSIAN)
 }
 
-fun formatTime(hour: Int, minute: Int): String {
+fun formatTime(hour: Int, minute: Int, language: AppLanguage = AppLanguage.PERSIAN): String {
     val raw = String.format(Locale.US, "%02d:%02d", hour, minute)
-    return toPersianDigits(raw)
+    return formatNumberByLanguage(raw, language)
 }
 
-fun formatSeconds(sec: Int): String {
+fun formatSeconds(sec: Int, language: AppLanguage = AppLanguage.PERSIAN): String {
     val m = sec / 60
     val s = sec % 60
     val raw = String.format(Locale.US, "%02d:%02d", m, s)
-    return toPersianDigits(raw)
+    return formatNumberByLanguage(raw, language)
 }
 
 /**
@@ -139,7 +127,7 @@ fun ShamsehDivider(modifier: Modifier = Modifier) {
             modifier = Modifier
                 .weight(1f)
                 .height(1.dp)
-                .background(MaterialTheme.colorScheme.outline.copy(alpha = 0.5f))
+                .background(MaterialTheme.colorScheme.outline.copy(alpha = 0.6f))
         )
         Canvas(
             modifier = Modifier
@@ -147,7 +135,6 @@ fun ShamsehDivider(modifier: Modifier = Modifier) {
                 .size(14.dp)
         ) {
             val center = Offset(size.width / 2, size.height / 2)
-            val half = size.width / 2
             val path = Path().apply {
                 moveTo(center.x, 0f)
                 lineTo(size.width, center.y)
@@ -155,19 +142,19 @@ fun ShamsehDivider(modifier: Modifier = Modifier) {
                 lineTo(0f, center.y)
                 close()
             }
-            drawPath(path, color = Color(0xFFD4AF37))
+            drawPath(path, color = GoldAccent)
         }
         Box(
             modifier = Modifier
                 .weight(1f)
                 .height(1.dp)
-                .background(MaterialTheme.colorScheme.outline.copy(alpha = 0.5f))
+                .background(MaterialTheme.colorScheme.outline.copy(alpha = 0.6f))
         )
     }
 }
 
 /**
- * Top Persian Header with artistic medallion icon and status
+ * Top Header with artistic medallion icon and status
  */
 @Composable
 fun TraditionalHeader(
@@ -177,6 +164,8 @@ fun TraditionalHeader(
     onGuideClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
+    val appStrings = LocalAppStrings.current
+
     Card(
         modifier = modifier
             .fillMaxWidth()
@@ -191,7 +180,7 @@ fun TraditionalHeader(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
+                .padding(14.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Row(
@@ -205,7 +194,7 @@ fun TraditionalHeader(
                 ) {
                     Image(
                         painter = painterResource(id = R.drawable.ic_rowzeh_art),
-                        contentDescription = "آیکون ساعت روضه",
+                        contentDescription = appStrings.appTitle,
                         modifier = Modifier
                             .size(46.dp)
                             .clip(RoundedCornerShape(14.dp))
@@ -213,86 +202,127 @@ fun TraditionalHeader(
                     Spacer(modifier = Modifier.width(10.dp))
                     Column {
                         Text(
-                            text = "ساعت روضه",
+                            text = appStrings.appTitle,
                             style = MaterialTheme.typography.titleLarge.copy(
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.primary,
-                                fontSize = 19.sp
-                            )
+                                fontSize = 18.sp
+                            ),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                         Text(
-                            text = if (isEnabled) "برنامه پخش تصادفی فعال است" else "برنامه غیرفعال است",
+                            text = if (isEnabled) appStrings.statusActive else appStrings.statusInactive,
                             style = MaterialTheme.typography.bodySmall.copy(
-                                color = if (isEnabled) TurquoisePrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                color = if (isEnabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                                 fontSize = 11.sp
-                            )
+                            ),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
 
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    // Quick Test Button
-                    Button(
-                        onClick = onQuickTestClick,
-                        modifier = Modifier.testTag("btn_quick_test"),
-                        shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = GoldDark,
-                            contentColor = Color.White
-                        ),
-                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 6.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.NotificationsActive,
-                            contentDescription = null,
-                            modifier = Modifier.size(15.dp)
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(
-                            text = "تست هشدار",
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Medium
-                        )
-                    }
-
-                    // Guide Button
                     if (onGuideClick != null) {
-                        Spacer(modifier = Modifier.width(6.dp))
                         IconButton(
                             onClick = onGuideClick,
-                            modifier = Modifier
-                                .size(36.dp)
-                                .clip(CircleShape)
-                                .background(TurquoiseContainer)
-                                .testTag("btn_header_guide")
+                            modifier = Modifier.testTag("btn_header_guide")
                         ) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.HelpOutline,
-                                contentDescription = "راهنمای نرم‌افزار",
-                                tint = TurquoisePrimary,
-                                modifier = Modifier.size(20.dp)
-                            )
+                            Box(
+                                modifier = Modifier
+                                    .size(36.dp)
+                                    .clip(CircleShape)
+                                    .background(MaterialTheme.colorScheme.primaryContainer),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Filled.HelpOutline,
+                                    contentDescription = appStrings.btnGuide,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            }
                         }
                     }
 
                     if (onSettingsClick != null) {
-                        Spacer(modifier = Modifier.width(6.dp))
                         IconButton(
                             onClick = onSettingsClick,
-                            modifier = Modifier
-                                .size(36.dp)
-                                .clip(CircleShape)
-                                .background(TurquoiseContainer)
-                                .testTag("btn_header_settings")
+                            modifier = Modifier.testTag("btn_header_settings")
                         ) {
-                            Icon(
-                                imageVector = Icons.Default.Settings,
-                                contentDescription = "تنظیمات بازه‌های زمانی",
-                                tint = TurquoisePrimary,
-                                modifier = Modifier.size(20.dp)
-                            )
+                            Box(
+                                modifier = Modifier
+                                    .size(36.dp)
+                                    .clip(CircleShape)
+                                    .background(MaterialTheme.colorScheme.primaryContainer),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Settings,
+                                    contentDescription = appStrings.btnSettings,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            }
                         }
                     }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Surface(
+                    shape = RoundedCornerShape(10.dp),
+                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.25f))
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.CheckCircle,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(14.dp)
+                        )
+                        Spacer(modifier = Modifier.width(5.dp))
+                        Text(
+                            text = appStrings.oncePerDayBadge,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                        )
+                    }
+                }
+
+                Button(
+                    onClick = onQuickTestClick,
+                    modifier = Modifier.testTag("btn_quick_test"),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = GoldDark,
+                        contentColor = Color.White
+                    ),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.NotificationsActive,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = appStrings.btnQuickTest,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold
+                    )
                 }
             }
         }
@@ -312,6 +342,7 @@ fun ScheduleConfigCard(
     repeatMode: String,
     weeklyDaysMask: Int,
     volumePercent: Int,
+    hasPlayedToday: Boolean = false,
     onToggleEnabled: (Boolean) -> Unit,
     onUpdateTimeWindow: (Int, Int, Int, Int) -> Unit,
     onUpdateRepeatMode: (String) -> Unit,
@@ -320,6 +351,8 @@ fun ScheduleConfigCard(
     onOpenSettings: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
+    val appStrings = LocalAppStrings.current
+    val language = LocalAppLanguage.current
     var showTimePickerDialog by remember { mutableStateOf(false) }
 
     Card(
@@ -330,7 +363,7 @@ fun ScheduleConfigCard(
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface
         ),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.6f)),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.65f)),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
         Column(modifier = Modifier.padding(18.dp)) {
@@ -340,7 +373,10 @@ fun ScheduleConfigCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.weight(1f)
+                ) {
                     Icon(
                         imageVector = Icons.Default.Alarm,
                         contentDescription = null,
@@ -350,27 +386,58 @@ fun ScheduleConfigCard(
                     Spacer(modifier = Modifier.width(10.dp))
                     Column {
                         Text(
-                            text = "پخش خودکار و تصادفی",
+                            text = appStrings.autoPlayTitle,
                             fontWeight = FontWeight.Bold,
                             fontSize = 15.sp,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = "انتخاب تصادفی یک روضه در بازه معین",
+                            text = appStrings.autoPlaySubtitle,
                             fontSize = 12.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
+                Spacer(modifier = Modifier.width(8.dp))
                 Switch(
                     checked = isEnabled,
                     onCheckedChange = onToggleEnabled,
                     modifier = Modifier.testTag("switch_schedule_toggle"),
                     colors = SwitchDefaults.colors(
                         checkedThumbColor = Color.White,
-                        checkedTrackColor = TurquoisePrimary
+                        checkedTrackColor = MaterialTheme.colorScheme.primary
                     )
                 )
+            }
+
+            if (isEnabled && hasPlayedToday) {
+                Spacer(modifier = Modifier.height(10.dp))
+                Surface(
+                    shape = RoundedCornerShape(10.dp),
+                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f))
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.CheckCircle,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = appStrings.playedTodayStatus,
+                            fontSize = 11.5.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                        )
+                    }
+                }
             }
 
             ShamsehDivider(modifier = Modifier.padding(vertical = 10.dp))
@@ -384,15 +451,15 @@ fun ScheduleConfigCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Column {
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "بازه زمانی پخش (ساعت شروع تا پایان)",
+                        text = appStrings.timeRangeCardTitle,
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Medium,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = "پخش در زمان نامشخص و غافلگیرکننده در این بازه",
+                        text = appStrings.timeRangeCardSubtitle,
                         fontSize = 11.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -404,7 +471,7 @@ fun ScheduleConfigCard(
                     modifier = Modifier.padding(start = 8.dp)
                 ) {
                     Text(
-                        text = "${formatTime(startHour, startMinute)}  تا  ${formatTime(endHour, endMinute)}",
+                        text = "${formatTime(startHour, startMinute, language)}  ${appStrings.timeUntilWord}  ${formatTime(endHour, endMinute, language)}",
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Bold,
@@ -417,7 +484,7 @@ fun ScheduleConfigCard(
 
             // Repetition: Daily or Weekly
             Text(
-                text = "انتخاب تکرار روضه",
+                text = appStrings.repeatTitle,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.Medium,
                 color = MaterialTheme.colorScheme.onSurface
@@ -427,7 +494,6 @@ fun ScheduleConfigCard(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                // Daily Button
                 val isDaily = repeatMode == "DAILY"
                 OutlinedButton(
                     onClick = { onUpdateRepeatMode("DAILY") },
@@ -436,18 +502,17 @@ fun ScheduleConfigCard(
                         .testTag("btn_repeat_daily"),
                     shape = RoundedCornerShape(12.dp),
                     colors = ButtonDefaults.outlinedButtonColors(
-                        containerColor = if (isDaily) TurquoisePrimary else Color.Transparent,
-                        contentColor = if (isDaily) Color.White else MaterialTheme.colorScheme.onSurface
+                        containerColor = if (isDaily) MaterialTheme.colorScheme.primary else Color.Transparent,
+                        contentColor = if (isDaily) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
                     ),
                     border = BorderStroke(
                         1.dp,
-                        if (isDaily) TurquoisePrimary else MaterialTheme.colorScheme.outline
+                        if (isDaily) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
                     )
                 ) {
-                    Text(text = "تکرار روزانه", fontSize = 13.sp)
+                    Text(text = appStrings.repeatDaily, fontSize = 13.sp)
                 }
 
-                // Weekly Button
                 val isWeekly = repeatMode == "WEEKLY"
                 OutlinedButton(
                     onClick = { onUpdateRepeatMode("WEEKLY") },
@@ -456,23 +521,23 @@ fun ScheduleConfigCard(
                         .testTag("btn_repeat_weekly"),
                     shape = RoundedCornerShape(12.dp),
                     colors = ButtonDefaults.outlinedButtonColors(
-                        containerColor = if (isWeekly) TurquoisePrimary else Color.Transparent,
-                        contentColor = if (isWeekly) Color.White else MaterialTheme.colorScheme.onSurface
+                        containerColor = if (isWeekly) MaterialTheme.colorScheme.primary else Color.Transparent,
+                        contentColor = if (isWeekly) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
                     ),
                     border = BorderStroke(
                         1.dp,
-                        if (isWeekly) TurquoisePrimary else MaterialTheme.colorScheme.outline
+                        if (isWeekly) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
                     )
                 ) {
-                    Text(text = "تکرار هفتگی", fontSize = 13.sp)
+                    Text(text = appStrings.repeatWeekly, fontSize = 13.sp)
                 }
             }
 
-            // If weekly, show Persian day chips (Saturday to Friday)
+            // Weekly day chips (Saturday to Friday)
             AnimatedVisibility(visible = repeatMode == "WEEKLY") {
                 Column(modifier = Modifier.padding(top = 12.dp)) {
                     Text(
-                        text = "روزهای منتخب هفته:",
+                        text = appStrings.selectedWeekdaysLabel,
                         fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -481,20 +546,21 @@ fun ScheduleConfigCard(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        val daysPersian = listOf(
-                            "ش" to "شنبه",
-                            "ی" to "یکشنبه",
-                            "د" to "دوشنبه",
-                            "س" to "سه‌شنبه",
-                            "چ" to "چهارشنبه",
-                            "پ" to "پنج‌شنبه",
-                            "ج" to "جمعه"
+                        val daysShort = listOf(
+                            appStrings.daySaturday,
+                            appStrings.daySunday,
+                            appStrings.dayMonday,
+                            appStrings.dayTuesday,
+                            appStrings.dayWednesday,
+                            appStrings.dayThursday,
+                            appStrings.dayFriday
                         )
-                        daysPersian.forEachIndexed { index, pair ->
+                        daysShort.forEachIndexed { index, label ->
                             val isDaySelected = (weeklyDaysMask and (1 shl index)) != 0
                             Box(
                                 modifier = Modifier
-                                    .size(36.dp)
+                                    .minimumInteractiveComponentSize()
+                                    .size(38.dp)
                                     .clip(CircleShape)
                                     .background(
                                         if (isDaySelected) GoldDark else MaterialTheme.colorScheme.surfaceVariant
@@ -504,8 +570,8 @@ fun ScheduleConfigCard(
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
-                                    text = pair.first,
-                                    fontSize = 13.sp,
+                                    text = label,
+                                    fontSize = 12.sp,
                                     fontWeight = if (isDaySelected) FontWeight.Bold else FontWeight.Normal,
                                     color = if (isDaySelected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -524,13 +590,13 @@ fun ScheduleConfigCard(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
-                    text = "میزان صدای پخش روضه",
+                    text = appStrings.volumeTitle,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
-                    text = "${toPersianDigits(volumePercent.toString())} ٪",
+                    text = "${formatNumberByLanguage(volumePercent.toString(), language)} ${appStrings.percentSymbol}",
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold,
                     color = GoldDark
@@ -556,7 +622,7 @@ fun ScheduleConfigCard(
                         .testTag("slider_volume"),
                     colors = SliderDefaults.colors(
                         thumbColor = GoldDark,
-                        activeTrackColor = TurquoisePrimary
+                        activeTrackColor = MaterialTheme.colorScheme.primary
                     )
                 )
                 Icon(
@@ -576,9 +642,9 @@ fun ScheduleConfigCard(
                         .testTag("btn_manage_intervals_page"),
                     shape = RoundedCornerShape(12.dp),
                     colors = ButtonDefaults.outlinedButtonColors(
-                        contentColor = TurquoisePrimary
+                        contentColor = MaterialTheme.colorScheme.primary
                     ),
-                    border = BorderStroke(1.dp, TurquoisePrimary)
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary)
                 ) {
                     Icon(
                         imageVector = Icons.Default.Tune,
@@ -587,7 +653,7 @@ fun ScheduleConfigCard(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "صفحه تنظیمات و بازه‌های زمانی دلخواه",
+                        text = appStrings.btnOpenSettings,
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -612,7 +678,7 @@ fun ScheduleConfigCard(
 }
 
 /**
- * Time Window Picker Dialog for Persian RTL
+ * Time Window Picker Dialog (Localized RTL/LTR)
  */
 @Composable
 fun TimeWindowPickerDialog(
@@ -623,6 +689,7 @@ fun TimeWindowPickerDialog(
     onDismiss: () -> Unit,
     onConfirm: (Int, Int, Int, Int) -> Unit
 ) {
+    val appStrings = LocalAppStrings.current
     var startH by remember { mutableIntStateOf(initialStartH) }
     var startM by remember { mutableIntStateOf(initialStartM) }
     var endH by remember { mutableIntStateOf(initialEndH) }
@@ -632,7 +699,7 @@ fun TimeWindowPickerDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
-                text = "تنظیم بازه زمانی پخش تصادفی",
+                text = appStrings.timePickerTitle,
                 fontWeight = FontWeight.Bold,
                 fontSize = 16.sp,
                 color = MaterialTheme.colorScheme.primary
@@ -641,7 +708,7 @@ fun TimeWindowPickerDialog(
         text = {
             Column(modifier = Modifier.fillMaxWidth()) {
                 Text(
-                    text = "ساعت شروع بازه:",
+                    text = appStrings.timePickerStartLabel,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.onSurface
@@ -653,15 +720,15 @@ fun TimeWindowPickerDialog(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    TimeNumberSpinner("ساعت", startH, 0..23) { startH = it }
+                    TimeNumberSpinner(appStrings.hourLabel, startH, 0..23) { startH = it }
                     Text(":", fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                    TimeNumberSpinner("دقیقه", startM, 0..59, step = 5) { startM = it }
+                    TimeNumberSpinner(appStrings.minuteLabel, startM, 0..59, step = 5) { startM = it }
                 }
 
                 Spacer(modifier = Modifier.height(14.dp))
 
                 Text(
-                    text = "ساعت پایان بازه:",
+                    text = appStrings.timePickerEndLabel,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.onSurface
@@ -673,15 +740,15 @@ fun TimeWindowPickerDialog(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    TimeNumberSpinner("ساعت", endH, 0..23) { endH = it }
+                    TimeNumberSpinner(appStrings.hourLabel, endH, 0..23) { endH = it }
                     Text(":", fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                    TimeNumberSpinner("دقیقه", endM, 0..59, step = 5) { endM = it }
+                    TimeNumberSpinner(appStrings.minuteLabel, endM, 0..59, step = 5) { endM = it }
                 }
 
                 Spacer(modifier = Modifier.height(10.dp))
                 Text(
-                    text = "در این بازه، یک صوت به شکل تصادفی پس از هشدار پخش خواهد شد.",
-                    fontSize = 11.sp,
+                    text = appStrings.timePickerNote,
+                    fontSize = 11.5.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
@@ -689,14 +756,14 @@ fun TimeWindowPickerDialog(
         confirmButton = {
             Button(
                 onClick = { onConfirm(startH, startM, endH, endM) },
-                colors = ButtonDefaults.buttonColors(containerColor = TurquoisePrimary)
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
             ) {
-                Text("ثبت و ذخیره")
+                Text(appStrings.btnConfirmSave)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("انصراف")
+                Text(appStrings.btnCancel)
             }
         }
     )
@@ -710,35 +777,40 @@ fun TimeNumberSpinner(
     step: Int = 1,
     onValueChange: (Int) -> Unit
 ) {
+    val language = LocalAppLanguage.current
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
-            .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(8.dp))
-            .padding(horizontal = 6.dp, vertical = 4.dp)
+            .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(10.dp))
+            .padding(horizontal = 4.dp, vertical = 2.dp)
     ) {
         IconButton(
             onClick = {
                 val next = if (value - step < range.first) range.last else value - step
                 onValueChange(next)
-            },
-            modifier = Modifier.size(32.dp)
+            }
         ) {
             Text("-", fontSize = 18.sp, fontWeight = FontWeight.Bold)
         }
 
-        Text(
-            text = toPersianDigits(String.format(Locale.US, "%02d", value)),
-            fontSize = 15.sp,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(horizontal = 8.dp)
-        )
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                text = formatNumberByLanguage(String.format(Locale.US, "%02d", value), language),
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                text = label,
+                fontSize = 9.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
 
         IconButton(
             onClick = {
                 val next = if (value + step > range.last) range.first else value + step
                 onValueChange(next)
-            },
-            modifier = Modifier.size(32.dp)
+            }
         ) {
             Text("+", fontSize = 18.sp, fontWeight = FontWeight.Bold)
         }
@@ -757,17 +829,20 @@ fun AudioTrackCard(
     onDelete: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val appStrings = LocalAppStrings.current
+    val language = LocalAppLanguage.current
+
     Card(
         modifier = modifier
             .fillMaxWidth()
             .testTag("audio_track_${track.id}"),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(
-            containerColor = if (isPlayingThis) TurquoisePrimary.copy(alpha = 0.12f) else MaterialTheme.colorScheme.surface
+            containerColor = if (isPlayingThis) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f) else MaterialTheme.colorScheme.surface
         ),
         border = BorderStroke(
             width = if (isPlayingThis) 1.5.dp else 1.dp,
-            color = if (isPlayingThis) TurquoisePrimary else MaterialTheme.colorScheme.outline.copy(alpha = 0.4f)
+            color = if (isPlayingThis) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline.copy(alpha = 0.45f)
         )
     ) {
         Column(
@@ -779,33 +854,34 @@ fun AudioTrackCard(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                // Play / Pause Button with equalizer feedback
                 IconButton(
                     onClick = onPlayPreview,
-                    modifier = Modifier
-                        .size(44.dp)
-                        .clip(CircleShape)
-                        .background(if (isPlayingThis) TurquoisePrimary else MaterialTheme.colorScheme.surfaceVariant)
-                        .testTag("btn_play_track_${track.id}")
+                    modifier = Modifier.testTag("btn_play_track_${track.id}")
                 ) {
-                    Icon(
-                        imageVector = if (isPlayingThis) Icons.Default.Pause else Icons.Default.PlayArrow,
-                        contentDescription = if (isPlayingThis) "توقف پخش" else "پخش روضه",
-                        tint = if (isPlayingThis) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(24.dp)
-                    )
+                    Box(
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clip(CircleShape)
+                            .background(if (isPlayingThis) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = if (isPlayingThis) Icons.Default.Pause else Icons.Default.PlayArrow,
+                            contentDescription = if (isPlayingThis) appStrings.stopPlay else appStrings.playNow,
+                            tint = if (isPlayingThis) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(22.dp)
+                        )
+                    }
                 }
 
-                Spacer(modifier = Modifier.width(10.dp))
+                Spacer(modifier = Modifier.width(6.dp))
 
-                // Track Title and Speaker
                 Column(modifier = Modifier.weight(1f)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        // Track category icon
                         Icon(
                             imageVector = if (track.isRecorded) Icons.Default.Mic else Icons.Default.AudioFile,
                             contentDescription = null,
-                            tint = if (track.isRecorded) AlertCrimson else TurquoisePrimary,
+                            tint = if (track.isRecorded) AlertCrimson else MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.width(4.dp))
@@ -829,7 +905,7 @@ fun AudioTrackCard(
                             modifier = Modifier.weight(1f, fill = false)
                         )
                         Text(
-                            text = " • ${toPersianDigits(formatSeconds(track.durationSeconds))}",
+                            text = " • ${formatSeconds(track.durationSeconds, language)}",
                             fontSize = 11.sp,
                             color = GoldDark,
                             fontWeight = FontWeight.Medium
@@ -839,42 +915,37 @@ fun AudioTrackCard(
 
                 Spacer(modifier = Modifier.width(6.dp))
 
-                // Track Type Badge (ضبط‌شده / بارگذاری‌شده)
-                val badgeText = if (track.isRecorded) "صدای ضبط‌شده" else "فایل صوتی"
+                val badgeText = if (track.isRecorded) appStrings.badgeRecorded else appStrings.badgeUploaded
                 Surface(
                     shape = RoundedCornerShape(8.dp),
-                    color = if (track.isRecorded) AlertCrimson.copy(alpha = 0.12f) else TurquoisePrimary.copy(alpha = 0.12f)
+                    color = if (track.isRecorded) AlertCrimson.copy(alpha = 0.12f) else MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
                 ) {
                     Text(
                         text = badgeText,
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Medium,
                         modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp),
-                        color = if (track.isRecorded) AlertCrimson else TurquoisePrimary
+                        color = if (track.isRecorded) AlertCrimson else MaterialTheme.colorScheme.primary
                     )
                 }
 
-                // Delete Button
                 IconButton(
                     onClick = onDelete,
-                    modifier = Modifier
-                        .size(36.dp)
-                        .testTag("btn_delete_track_${track.id}")
+                    modifier = Modifier.testTag("btn_delete_track_${track.id}")
                 ) {
                     Icon(
                         imageVector = Icons.Default.Delete,
-                        contentDescription = "حذف روضه",
+                        contentDescription = appStrings.deleteTrack,
                         tint = MaterialTheme.colorScheme.error.copy(alpha = 0.85f),
                         modifier = Modifier.size(20.dp)
                     )
                 }
             }
 
-            // Bottom row: Checkbox for inclusion in random playback
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 6.dp)
+                    .padding(top = 4.dp)
                     .clickable { onToggleInclusion() },
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -882,18 +953,15 @@ fun AudioTrackCard(
                     checked = track.isIncludedInRandom,
                     onCheckedChange = { onToggleInclusion() },
                     colors = CheckboxDefaults.colors(
-                        checkedColor = TurquoisePrimary,
-                        checkmarkColor = Color.White
+                        checkedColor = MaterialTheme.colorScheme.primary,
+                        checkmarkColor = MaterialTheme.colorScheme.onPrimary
                     ),
-                    modifier = Modifier
-                        .size(32.dp)
-                        .testTag("checkbox_track_${track.id}")
+                    modifier = Modifier.testTag("checkbox_track_${track.id}")
                 )
-                Spacer(modifier = Modifier.width(4.dp))
                 Text(
-                    text = if (track.isIncludedInRandom) "در چرخه پخش تصادفی قرار دارد" else "از چرخه پخش تصادفی خارج شده",
-                    fontSize = 11.sp,
-                    color = if (track.isIncludedInRandom) TurquoisePrimary else MaterialTheme.colorScheme.outline
+                    text = if (track.isIncludedInRandom) appStrings.includedInRandomLabel else appStrings.excludedFromRandomLabel,
+                    fontSize = 11.5.sp,
+                    color = if (track.isIncludedInRandom) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
                 )
 
                 if (isPlayingThis) {
@@ -902,15 +970,15 @@ fun AudioTrackCard(
                         Icon(
                             imageVector = Icons.Default.GraphicEq,
                             contentDescription = null,
-                            tint = TurquoisePrimary,
+                            tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
-                            text = "در حال پخش",
+                            text = appStrings.nowPlayingBadge,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
-                            color = TurquoisePrimary
+                            color = MaterialTheme.colorScheme.primary
                         )
                     }
                 }
@@ -928,6 +996,8 @@ fun DeleteTrackConfirmDialog(
     onDismiss: () -> Unit,
     onConfirmDelete: () -> Unit
 ) {
+    val appStrings = LocalAppStrings.current
+
     AlertDialog(
         onDismissRequest = onDismiss,
         icon = {
@@ -940,7 +1010,7 @@ fun DeleteTrackConfirmDialog(
         },
         title = {
             Text(
-                text = "حذف روضه",
+                text = appStrings.confirmDeleteTitle,
                 fontWeight = FontWeight.Bold,
                 fontSize = 18.sp,
                 textAlign = TextAlign.Center
@@ -952,7 +1022,7 @@ fun DeleteTrackConfirmDialog(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    text = "آیا از حذف روضه زیر اطمینان دارید؟",
+                    text = appStrings.confirmDeleteMessage,
                     fontSize = 14.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center
@@ -967,7 +1037,7 @@ fun DeleteTrackConfirmDialog(
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = "این فایل صوتی به صورت دائمی از فهرست روضه‌ها پاک خواهد شد.",
+                    text = appStrings.deleteConfirmPermanentNote,
                     fontSize = 12.sp,
                     color = MaterialTheme.colorScheme.outline,
                     textAlign = TextAlign.Center
@@ -983,7 +1053,7 @@ fun DeleteTrackConfirmDialog(
             ) {
                 Icon(Icons.Default.Delete, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(4.dp))
-                Text("حذف قطعی")
+                Text(appStrings.deleteConfirmBtn)
             }
         },
         dismissButton = {
@@ -991,7 +1061,7 @@ fun DeleteTrackConfirmDialog(
                 onClick = onDismiss,
                 modifier = Modifier.testTag("btn_cancel_delete_track")
             ) {
-                Text("انصراف")
+                Text(appStrings.deleteCancelBtn)
             }
         },
         shape = RoundedCornerShape(22.dp)
@@ -1005,6 +1075,8 @@ fun DeleteTrackConfirmDialog(
 fun EmptyListAlertDialog(
     onDismiss: () -> Unit
 ) {
+    val appStrings = LocalAppStrings.current
+
     AlertDialog(
         onDismissRequest = onDismiss,
         icon = {
@@ -1017,7 +1089,7 @@ fun EmptyListAlertDialog(
         },
         title = {
             Text(
-                text = "فهرست روضه‌ها خالی است",
+                text = appStrings.emptyAlertTitle,
                 fontWeight = FontWeight.Bold,
                 fontSize = 18.sp,
                 textAlign = TextAlign.Center,
@@ -1026,7 +1098,7 @@ fun EmptyListAlertDialog(
         },
         text = {
             Text(
-                text = "فایل‌های پیش‌فرض طبق درخواست شما حذف شده‌اند. برای پخش روضه‌ها در ساعات معین، لطفاً با فشردن دکمه «ضبط صدای روضه» یا «بارگذاری فایل صوتی»، حداقل یک فایل اضافه نمایید.",
+                text = appStrings.emptyAlertBody,
                 fontSize = 13.sp,
                 lineHeight = 22.sp,
                 textAlign = TextAlign.Center,
@@ -1036,11 +1108,11 @@ fun EmptyListAlertDialog(
         confirmButton = {
             Button(
                 onClick = onDismiss,
-                colors = ButtonDefaults.buttonColors(containerColor = TurquoisePrimary),
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                 shape = RoundedCornerShape(12.dp),
                 modifier = Modifier.testTag("btn_dismiss_empty_alert")
             ) {
-                Text("متوجه شدم")
+                Text(appStrings.btnGotIt)
             }
         },
         shape = RoundedCornerShape(22.dp)
@@ -1049,7 +1121,6 @@ fun EmptyListAlertDialog(
 
 /**
  * Pre-Alert Dialog ("زمان روضه")
- * Prominently warns the user before and during rowzeh playback!
  */
 @Composable
 fun RowzehPreAlertDialog(
@@ -1060,6 +1131,7 @@ fun RowzehPreAlertDialog(
     onConfirmPlay: () -> Unit,
     onStopPlay: () -> Unit = onDismiss
 ) {
+    val appStrings = LocalAppStrings.current
     val infiniteTransition = rememberInfiniteTransition(label = "pulse")
     val scale by infiniteTransition.animateFloat(
         initialValue = 1f,
@@ -1089,7 +1161,7 @@ fun RowzehPreAlertDialog(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = "زمان روضه",
+                    text = appStrings.alertTitle,
                     fontWeight = FontWeight.Bold,
                     fontSize = 20.sp,
                     color = AlertCrimson
@@ -1102,7 +1174,7 @@ fun RowzehPreAlertDialog(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    text = "زمان معین پخش روضه فرا رسیده است.",
+                    text = appStrings.alertArrivedText,
                     fontSize = 14.sp,
                     textAlign = TextAlign.Center,
                     color = MaterialTheme.colorScheme.onSurface
@@ -1113,13 +1185,13 @@ fun RowzehPreAlertDialog(
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center,
-                    color = TurquoisePrimary
+                    color = MaterialTheme.colorScheme.primary
                 )
                 Spacer(modifier = Modifier.height(10.dp))
                 if (isPlaying) {
                     Surface(
                         shape = RoundedCornerShape(10.dp),
-                        color = TurquoisePrimary.copy(alpha = 0.12f),
+                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f),
                         modifier = Modifier.padding(vertical = 4.dp)
                     ) {
                         Row(
@@ -1129,21 +1201,21 @@ fun RowzehPreAlertDialog(
                             Icon(
                                 imageVector = Icons.Default.GraphicEq,
                                 contentDescription = null,
-                                tint = TurquoisePrimary,
+                                tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(16.dp)
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
-                                text = "هم‌اکنون در حال پخش فایل صوتی روضه...",
+                                text = appStrings.alertNowPlayingText,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Medium,
-                                color = TurquoisePrimary
+                                color = MaterialTheme.colorScheme.onPrimaryContainer
                             )
                         }
                     }
                 } else {
                     Text(
-                        text = "برای شروع دلنشین زمزمه و ذکر اهل بیت (ع) آماده‌اید؟",
+                        text = appStrings.alertHeartPrep,
                         fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center
@@ -1154,13 +1226,9 @@ fun RowzehPreAlertDialog(
         confirmButton = {
             Button(
                 onClick = {
-                    if (isPlaying) {
-                        onDismiss()
-                    } else {
-                        onConfirmPlay()
-                    }
+                    if (isPlaying) onDismiss() else onConfirmPlay()
                 },
-                colors = ButtonDefaults.buttonColors(containerColor = TurquoisePrimary),
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                 shape = RoundedCornerShape(12.dp),
                 modifier = Modifier.testTag("btn_confirm_rowzeh_alert")
             ) {
@@ -1170,21 +1238,17 @@ fun RowzehPreAlertDialog(
                     modifier = Modifier.size(18.dp)
                 )
                 Spacer(modifier = Modifier.width(4.dp))
-                Text(if (isPlaying) "قبول و ادامه پخش" else "پخش روضه")
+                Text(if (isPlaying) appStrings.btnAcceptContinue else appStrings.btnPlayRowzeh)
             }
         },
         dismissButton = {
             TextButton(
                 onClick = {
-                    if (isPlaying) {
-                        onStopPlay()
-                    } else {
-                        onDismiss()
-                    }
+                    if (isPlaying) onStopPlay() else onDismiss()
                 },
                 modifier = Modifier.testTag("btn_dismiss_rowzeh_alert")
             ) {
-                Text(if (isPlaying) "توقف پخش" else "انصراف")
+                Text(if (isPlaying) appStrings.btnStopPlayback else appStrings.btnDismiss)
             }
         },
         shape = RoundedCornerShape(22.dp)
@@ -1201,6 +1265,8 @@ fun VoiceRecordingDialog(
     onStopRecording: () -> Unit,
     onCancelRecording: () -> Unit
 ) {
+    val appStrings = LocalAppStrings.current
+    val language = LocalAppLanguage.current
     val infiniteTransition = rememberInfiniteTransition(label = "pulse_record")
     val pulseAlpha by infiniteTransition.animateFloat(
         initialValue = 0.4f,
@@ -1216,7 +1282,7 @@ fun VoiceRecordingDialog(
         onDismissRequest = onCancelRecording,
         title = {
             Text(
-                text = "ضبط روضه شخصی",
+                text = appStrings.recordDialogTitle,
                 fontWeight = FontWeight.Bold,
                 fontSize = 17.sp,
                 color = MaterialTheme.colorScheme.primary
@@ -1236,20 +1302,20 @@ fun VoiceRecordingDialog(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Mic,
-                        contentDescription = "ضبط",
+                        contentDescription = appStrings.recordVoiceShort,
                         tint = Color.White,
                         modifier = Modifier.size(36.dp)
                     )
                 }
                 Spacer(modifier = Modifier.height(16.dp))
                 Text(
-                    text = "در حال ضبط صدای روضه و مداحی...",
+                    text = appStrings.recordingActiveText,
                     fontSize = 13.sp,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
-                    text = formatSeconds(durationSec),
+                    text = formatSeconds(durationSec, language),
                     fontSize = 24.sp,
                     fontWeight = FontWeight.Bold,
                     color = AlertCrimson
@@ -1259,13 +1325,13 @@ fun VoiceRecordingDialog(
         confirmButton = {
             Button(
                 onClick = onStopRecording,
-                colors = ButtonDefaults.buttonColors(containerColor = TurquoisePrimary),
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                 shape = RoundedCornerShape(12.dp),
                 modifier = Modifier.testTag("btn_stop_recording")
             ) {
                 Icon(Icons.Default.Stop, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(6.dp))
-                Text("توقف و ذخیره")
+                Text(appStrings.btnStopAndSave)
             }
         },
         dismissButton = {
@@ -1273,7 +1339,7 @@ fun VoiceRecordingDialog(
                 onClick = onCancelRecording,
                 modifier = Modifier.testTag("btn_cancel_recording")
             ) {
-                Text("لغو")
+                Text(appStrings.btnCancelRecord)
             }
         },
         shape = RoundedCornerShape(22.dp)
@@ -1289,14 +1355,16 @@ fun SaveRecordedAudioDialog(
     onDismiss: () -> Unit,
     onSave: (title: String, speaker: String) -> Unit
 ) {
-    var title by remember { mutableStateOf("روضه شخصی") }
-    var speaker by remember { mutableStateOf("صدای ضبط‌شده") }
+    val appStrings = LocalAppStrings.current
+    val language = LocalAppLanguage.current
+    var title by remember { mutableStateOf(appStrings.defaultRecordedTitle) }
+    var speaker by remember { mutableStateOf(appStrings.defaultRecordedSpeaker) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
-                text = "ذخیره فایل صوتی ضبط‌شده",
+                text = appStrings.saveRecordedTitle,
                 fontWeight = FontWeight.Bold,
                 fontSize = 16.sp,
                 color = MaterialTheme.colorScheme.primary
@@ -1305,7 +1373,7 @@ fun SaveRecordedAudioDialog(
         text = {
             Column(modifier = Modifier.fillMaxWidth()) {
                 Text(
-                    text = "مدت زمان ضبط: ${formatSeconds(initialDurationSec)}",
+                    text = "${appStrings.recordDurationPrefix} ${formatSeconds(initialDurationSec, language)}",
                     fontSize = 12.sp,
                     color = GoldDark,
                     fontWeight = FontWeight.Bold
@@ -1314,7 +1382,7 @@ fun SaveRecordedAudioDialog(
                 OutlinedTextField(
                     value = title,
                     onValueChange = { title = it },
-                    label = { Text("عنوان روضه یا مرثیه") },
+                    label = { Text(appStrings.inputTrackTitle) },
                     singleLine = true,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -1324,7 +1392,7 @@ fun SaveRecordedAudioDialog(
                 OutlinedTextField(
                     value = speaker,
                     onValueChange = { speaker = it },
-                    label = { Text("نام مداح یا ذاکر") },
+                    label = { Text(appStrings.inputMaddah) },
                     singleLine = true,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -1335,16 +1403,16 @@ fun SaveRecordedAudioDialog(
         confirmButton = {
             Button(
                 onClick = { onSave(title, speaker) },
-                colors = ButtonDefaults.buttonColors(containerColor = TurquoisePrimary),
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                 shape = RoundedCornerShape(12.dp),
                 modifier = Modifier.testTag("btn_save_recorded_track")
             ) {
-                Text("افزودن به لیست")
+                Text(appStrings.btnAddToList)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("لغو")
+                Text(appStrings.btnCancelRecord)
             }
         },
         shape = RoundedCornerShape(20.dp)
@@ -1363,6 +1431,8 @@ fun ActivePlaybackBottomBar(
     onStop: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val appStrings = LocalAppStrings.current
+
     Card(
         modifier = modifier
             .fillMaxWidth()
@@ -1388,13 +1458,13 @@ fun ActivePlaybackBottomBar(
                         modifier = Modifier
                             .size(38.dp)
                             .clip(CircleShape)
-                            .background(TurquoisePrimary),
+                            .background(MaterialTheme.colorScheme.primary),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Icons.Default.MusicNote,
                             contentDescription = null,
-                            tint = Color.White,
+                            tint = MaterialTheme.colorScheme.onPrimary,
                             modifier = Modifier.size(20.dp)
                         )
                     }
@@ -1421,34 +1491,41 @@ fun ActivePlaybackBottomBar(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IconButton(
                         onClick = onPauseResume,
-                        modifier = Modifier
-                            .size(38.dp)
-                            .clip(CircleShape)
-                            .background(TurquoisePrimary)
-                            .testTag("btn_bottom_play_pause")
+                        modifier = Modifier.testTag("btn_bottom_play_pause")
                     ) {
-                        Icon(
-                            imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
-                            contentDescription = if (isPlaying) "توقف موقت" else "ادامه",
-                            tint = Color.White,
-                            modifier = Modifier.size(20.dp)
-                        )
+                        Box(
+                            modifier = Modifier
+                                .size(38.dp)
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.primary),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
+                                contentDescription = if (isPlaying) appStrings.btnPauseLabel else appStrings.btnResumeLabel,
+                                tint = MaterialTheme.colorScheme.onPrimary,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
                     }
-                    Spacer(modifier = Modifier.width(8.dp))
                     IconButton(
                         onClick = onStop,
-                        modifier = Modifier
-                            .size(38.dp)
-                            .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.surfaceVariant)
-                            .testTag("btn_bottom_stop")
+                        modifier = Modifier.testTag("btn_bottom_stop")
                     ) {
-                        Icon(
-                            imageVector = Icons.Default.Stop,
-                            contentDescription = "توقف کامل",
-                            tint = AlertCrimson,
-                            modifier = Modifier.size(20.dp)
-                        )
+                        Box(
+                            modifier = Modifier
+                                .size(38.dp)
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.surfaceVariant),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Stop,
+                                contentDescription = appStrings.btnFullStopLabel,
+                                tint = AlertCrimson,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
                     }
                 }
             }

@@ -108,11 +108,11 @@ class RowzehAppWidgetProvider : AppWidgetProvider() {
                         )
                         val modeStr = if (schedule?.repeatMode == "WEEKLY") "هفتگی" else "روزانه"
 
-                        views.setTextViewText(R.id.widget_tv_substatus, "برنامه زمانبندی فعال است")
+                        views.setTextViewText(R.id.widget_tv_substatus, "برنامه فعال است (روزی یک‌بار)")
                         views.setTextViewText(R.id.widget_badge_state, "فعال")
                         views.setTextViewText(
                             R.id.widget_tv_detail,
-                            "بازه پخش تصادفی: $startStr تا $endStr ($modeStr)"
+                            "بازه پخش: $startStr تا $endStr ($modeStr)"
                         )
                     } else {
                         views.setTextViewText(R.id.widget_tv_substatus, "برنامه زمانبندی غیرفعال است")
